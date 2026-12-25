@@ -1,4 +1,3 @@
-
 const API_BASE = "";
 
 const analyzeBtn = document.getElementById("analyzeBtn");
@@ -14,31 +13,59 @@ function escapeHtml(s) {
     .replaceAll("'", "&#039;");
 }
 
+function toneForVerdict(verdict, count) {
+  const v = String(verdict || "").toUpperCase();
+  if (v === "PHISHING") return "danger";
+  if (count > 0 || v === "SUSPICIOUS") return "amber";
+  return "safe";
+}
+
 function renderLinkResult(data) {
   if (!data || data.ok !== true) {
     const msg = data && data.error ? data.error : "Unknown error";
-    resultDiv.innerHTML = `<p style="color:#ef5350;font-weight:700">${escapeHtml(msg)}</p>`;
+    resultDiv.innerHTML = `<div class="result-card" data-tone="danger"><p class="error-msg">${escapeHtml(msg)}</p></div>`;
     return;
   }
 
   const url = data.url || "";
-  const verdict = (data.verdict && data.verdict.verdict) || "-";
-  const riskLevel = (data.verdict && data.verdict.risk_level) || "-";
-  const riskScore = (data.risk && data.risk.score) ?? "-";
-  const riskBand = (data.risk && data.risk.level) || "-";
-
+  const verdict = String((data.verdict && data.verdict.verdict) || "SAFE").toUpperCase();
+  const verdictLevel = String((data.verdict && data.verdict.risk_level) || "LOW").toUpperCase();
+  const riskScore = Number((data.risk && data.risk.score) ?? 0);
+  const riskBand = String((data.risk && data.risk.level) || "LOW").toUpperCase();
   const indicators = Array.isArray(data.indicators) ? data.indicators : [];
+  const tone = toneForVerdict(verdict, indicators.length);
+  const scale = Math.max(0.02, Math.min(1, riskScore / 100));
+
   const indicatorHtml = indicators.length
-    ? `<div style="margin-top:12px;"><b>Indicators:</b><ul style="margin:8px 0 0; padding-left:18px;">${indicators
-      .map(i => `<li><b>${escapeHtml(i.type || "")}</b> (${escapeHtml(i.severity || "")}): ${escapeHtml(i.details || "")}</li>`)
-      .join("")}</ul></div>`
-    : `<div style="margin-top:12px;"><b>Indicators:</b> None</div>`;
+    ? `<div class="result-section-label">Indicators (${indicators.length})</div>
+       <ul class="indicator-list">${indicators
+         .map(
+           (i) =>
+             `<li class="indicator-item"><strong>${escapeHtml(i.type || "indicator")}</strong> (${escapeHtml(i.severity || "info")}): ${escapeHtml(i.details || "")}</li>`
+         )
+         .join("")}</ul>`
+    : `<div class="result-section-label">Indicators</div><p class="form-hint" style="margin:0;">No suspicious heuristic indicators triggered.</p>`;
 
   resultDiv.innerHTML = `
-    <div style="line-height:1.8;">
-      <div><b>URL:</b> ${escapeHtml(url)}</div>
-      <div><b>Verdict:</b> ${escapeHtml(verdict)} (<b>${escapeHtml(riskLevel)}</b>)</div>
-      <div><b>Risk:</b> ${escapeHtml(riskScore)} / 100 (<b>${escapeHtml(riskBand)}</b>)</div>
+    <div class="result-card" data-tone="${tone}">
+      <div class="result-head">
+        <div class="result-verdict">Verdict: ${escapeHtml(verdict)}</div>
+        <span class="result-pill" data-level="${escapeHtml(verdict)}">${escapeHtml(verdictLevel)}</span>
+      </div>
+      <div class="result-url">${escapeHtml(url)}</div>
+      <div class="result-metrics">
+        <div class="metric-box">
+          <div class="metric-box-label">Weighted risk</div>
+          <div class="metric-box-val">${escapeHtml(riskScore.toFixed(1))} / 100</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">Risk band</div>
+          <div class="metric-box-val">${escapeHtml(riskBand)}</div>
+        </div>
+      </div>
+      <div class="score-track" aria-hidden="true">
+        <div class="score-fill" data-level="${escapeHtml(riskBand)}" style="transform: scaleX(${scale});"></div>
+      </div>
       ${indicatorHtml}
     </div>
   `;
@@ -47,15 +74,19 @@ function renderLinkResult(data) {
 async function scanLink() {
   const url = (urlInput && urlInput.value ? urlInput.value : "").trim();
   if (!url) {
-    alert("Please paste a URL.");
+    resultDiv.innerHTML = `<div class="result-card" data-tone="amber"><p class="error-msg" style="color:#ffd38c;">Enter a URL (for example https://example.com) before scanning.</p></div>`;
+    if (urlInput) urlInput.focus();
     return;
   }
 
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Scanning…";
   resultDiv.innerHTML = `
     <div class="scanner-loader">
-      <div class="scanner-ring"></div>
-      <div class="scanner-text">Scanning URL...</div>
+      <div class="scanner-ring" aria-hidden="true"></div>
+      <span>Running heuristic and reputation checks…</span>
     </div>`;
+
   try {
     const res = await fetch(`${API_BASE}/scan-link`, {
       method: "POST",
@@ -72,11 +103,12 @@ async function scanLink() {
     renderLinkResult(data);
   } catch (err) {
     renderLinkResult({ ok: false, error: `Error connecting to backend: ${err.message}` });
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Scan link";
   }
 }
 
 if (analyzeBtn && urlInput && resultDiv) {
   analyzeBtn.addEventListener("click", scanLink);
 }
-
-

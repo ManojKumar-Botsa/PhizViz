@@ -1,4 +1,3 @@
-
 const API_BASE = "";
 
 const analyzeBtn = document.getElementById("analyzeBtn");
@@ -30,15 +29,22 @@ async function readFileHeadBase64(file, maxBytes) {
   return arrayBufferToBase64(buf);
 }
 
+function flagTile(label, value) {
+  const boolVal = Boolean(value);
+  return `<div class="check-tile"><span>${escapeHtml(label)}</span><span class="check-flag ${boolVal ? "is-true" : "is-false"}">${boolVal ? "FLAGGED" : "CLEAR"}</span></div>`;
+}
+
 function renderDocumentResult(data) {
   if (!data || data.ok !== true) {
     const msg = data && data.error ? data.error : "Unknown error";
-    resultDiv.innerHTML = `<p style="color:#ef5350;font-weight:700">${escapeHtml(msg)}</p>`;
+    resultDiv.innerHTML = `<div class="result-card" data-tone="danger"><p class="error-msg">${escapeHtml(msg)}</p></div>`;
     return;
   }
 
-  const riskScore = (data.risk && data.risk.score) ?? "-";
-  const riskLevel = (data.risk && data.risk.level) || "-";
+  const riskScore = Number((data.risk && data.risk.score) ?? 0);
+  const riskLevel = String((data.risk && data.risk.level) || "LOW").toUpperCase();
+  const tone = riskLevel === "HIGH" ? "danger" : riskLevel === "MEDIUM" ? "amber" : "safe";
+  const scale = Math.max(0.02, Math.min(1, riskScore / 100));
 
   const doc = data.document || {};
   const fileChecks = doc.file_checks || {};
@@ -46,21 +52,22 @@ function renderDocumentResult(data) {
   const embedded = doc.embedded_links || {};
 
   resultDiv.innerHTML = `
-    <div style="line-height:1.8;">
-      <div><b>Risk:</b> ${escapeHtml(riskScore)} / 100 (<b>${escapeHtml(riskLevel)}</b>)</div>
-
-      <div style="margin-top:14px;"><b>File checks</b></div>
-      <div style="margin-top:6px;">
-        <div>Double extension: <b>${escapeHtml(Boolean(fileChecks.double_extension))}</b></div>
-        <div>Signature mismatch: <b>${escapeHtml(Boolean(fileChecks.signature_mismatch))}</b></div>
-        <div>Size anomaly: <b>${escapeHtml(Boolean(fileChecks.size_anomaly))}</b></div>
+    <div class="result-card" data-tone="${tone}">
+      <div class="result-head">
+        <div class="result-verdict">Document risk: ${escapeHtml(riskScore.toFixed(1))} / 100</div>
+        <span class="result-pill" data-level="${escapeHtml(riskLevel)}">${escapeHtml(riskLevel)}</span>
       </div>
-
-      <div style="margin-top:14px;"><b>Macro scan</b></div>
-      <div style="margin-top:6px;">Suspected macros: <b>${escapeHtml(Boolean(macroScan.suspected_macros))}</b></div>
-
-      <div style="margin-top:14px;"><b>Embedded links</b></div>
-      <div style="margin-top:6px;">Suspicious: <b>${escapeHtml(Boolean(embedded.suspicious))}</b></div>
+      <div class="score-track" aria-hidden="true">
+        <div class="score-fill" data-level="${escapeHtml(riskLevel)}" style="transform: scaleX(${scale});"></div>
+      </div>
+      <div class="result-section-label">Detection checks</div>
+      <div class="check-grid">
+        ${flagTile("Double extension", fileChecks.double_extension)}
+        ${flagTile("Signature mismatch", fileChecks.signature_mismatch)}
+        ${flagTile("Size anomaly", fileChecks.size_anomaly)}
+        ${flagTile("Suspected macros", macroScan.suspected_macros)}
+        ${flagTile("Embedded links", embedded.suspicious)}
+      </div>
     </div>
   `;
 }
@@ -68,14 +75,17 @@ function renderDocumentResult(data) {
 async function scanDocument() {
   const file = fileInput && fileInput.files ? fileInput.files[0] : null;
   if (!file) {
-    alert("Please choose a file.");
+    resultDiv.innerHTML = `<div class="result-card" data-tone="amber"><p class="error-msg" style="color:#ffd38c;">Choose a document file before running the scan.</p></div>`;
+    if (fileInput) fileInput.focus();
     return;
   }
 
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Scanning…";
   resultDiv.innerHTML = `
     <div class="scanner-loader">
-      <div class="scanner-ring"></div>
-      <div class="scanner-text">Scanning Document...</div>
+      <div class="scanner-ring" aria-hidden="true"></div>
+      <span>Inspecting file header and signatures…</span>
     </div>`;
 
   try {
@@ -102,10 +112,12 @@ async function scanDocument() {
     renderDocumentResult(data);
   } catch (err) {
     renderDocumentResult({ ok: false, error: `Error connecting to backend: ${err.message}` });
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Scan document";
   }
 }
 
 if (analyzeBtn && fileInput && resultDiv) {
   analyzeBtn.addEventListener("click", scanDocument);
 }
-

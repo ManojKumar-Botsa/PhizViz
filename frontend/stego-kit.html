@@ -4,56 +4,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Steganography Kit</title>
-  <link rel="stylesheet" href="/frontend/css/style.css">
-  <link rel="stylesheet" href="/frontend/css/buttons.css">
-  <link rel="stylesheet" href="/frontend/css/cards.css">
-  <link rel="stylesheet" href="/frontend/css/background.css">
+  <title>Steganography Kit — PhishViz</title>
+  <meta name="description" content="Inspect image dimensions, metadata flags, and structural anomalies for potential hidden data.">
   <link rel="icon" href="/frontend/assets/images/logo.jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/app-shell.css">
 </head>
 
 <body>
-  <header class="nav">
-    <div class="nav__inner">
-      <div class="brand">
-        <img src="/frontend/assets/images/logo.jpeg" alt="PhishViz" class="brand__logo">
-        <span class="brand__name">PhishViz</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/frontend/index.html" aria-label="PhishViz home">
+        <img src="/frontend/assets/images/logo.jpeg" alt="" class="brand-logo" width="38" height="38">
+        <span class="brand-wordmark">PhishViz</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="/frontend/email-scan.html">Email</a>
+        <a href="/frontend/link-scan.html">Links</a>
+        <a href="/frontend/document-scan.html">Documents</a>
+        <a href="/frontend/stego-kit.html" class="is-active" aria-current="page">Stego Kit</a>
+        <a href="/frontend/dashboard.html">Dashboard</a>
+        <a href="/frontend/reports.html">Reports</a>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
-      <nav class="nav__links">
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <nav aria-label="Mobile navigation">
         <a href="/frontend/index.html">Home</a>
         <a href="/frontend/email-scan.html">Email Analyzer</a>
         <a href="/frontend/link-scan.html">Link Detector</a>
         <a href="/frontend/document-scan.html">Document Scanner</a>
-        <a href="/frontend/stego-kit.html" class="active">Steganography Kit</a>
+        <a href="/frontend/stego-kit.html" class="is-active" aria-current="page">Steganography Kit</a>
         <a href="/frontend/dashboard.html">Threat Dashboard</a>
         <a href="/frontend/reports.html">Reports</a>
       </nav>
     </div>
   </header>
 
-  <main class="main-content">
-    <section class="hero hero--with-bg">
-      <canvas id="particles"></canvas>
-      <div class="hero-visual"></div>
-      <div class="hero__content">
-        <h1 class="hero__title">Steganography <span class="accent">Kit</span></h1>
-        <p class="hero__subtitle">Upload an image to detect potential hidden data signals.</p>
-        <div class="form-stack">
-          <input id="imageInput" class="input file-input stego-input" type="file" accept="image/*" />
-          <div class="form-actions">
-            <button id="analyzeBtn" class="btn btn--secondary" type="button">Scan Image</button>
-          </div>
-          <div id="result" class="result-box"></div>
+  <main id="main">
+    <section class="page-hero">
+      <div class="page-hero-bg" aria-hidden="true">
+        <img src="/frontend/assets/images/worldmap.jpeg" alt="" width="1536" height="1024">
+        <div class="page-hero-vignette"></div>
+      </div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-copy">
+          <div class="weight-chip weight-chip-neutral">Separate signal report</div>
+          <h1 class="page-title">Steganography Kit</h1>
+          <p class="page-lead">Analyze image dimensions, EXIF headers, and structural anomalies that can signal hidden data inside image files.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="workbench">
+      <div class="container workbench-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Select image</h2>
+              <p class="panel-subtitle">Reads dimensions locally plus the first 4 KB header bytes.</p>
+            </div>
+          </div>
+
+          <div class="file-drop">
+            <label for="imageInput" class="field-label" style="margin-bottom:0;">Choose an image file</label>
+            <input id="imageInput" class="input-file" type="file" accept="image/*">
+            <p class="file-drop-hint">PNG, JPEG, WebP, GIF, or BMP. Signals are reported separately from the 0–100 score.</p>
+          </div>
+
+          <div class="form-actions">
+            <button id="analyzeBtn" class="btn btn-primary" type="button">Scan image</button>
+            <span class="form-hint">Detection-only heuristic signal extraction.</span>
+          </div>
+
+          <div id="result" class="result-panel" role="status" aria-live="polite"></div>
+        </div>
+
+        <aside class="panel" aria-label="How steganography scanning works">
+          <h2 class="panel-title">Why signals stay separate</h2>
+          <p class="panel-subtitle">Stego heuristics are forensic clues rather than direct phishing verdicts.</p>
+          <hr class="panel-divider">
+          <ul class="check-list">
+            <li><span class="check-dot" aria-hidden="true"></span><span>Compares declared image size and dimensions against byte ratios.</span></li>
+            <li><span class="check-dot" aria-hidden="true"></span><span>Extracts metadata and header flags as structured JSON.</span></li>
+            <li><span class="check-dot check-dot-amber" aria-hidden="true"></span><span>Excluded from the weighted <strong>50 / 25 / 25</strong> risk formula by design.</span></li>
+            <li><span class="check-dot check-dot-safe" aria-hidden="true"></span><span>Logged in session reports so findings stay exportable.</span></li>
+          </ul>
+          <hr class="panel-divider">
+          <div class="form-actions" style="margin-top:0;">
+            <a href="/frontend/reports.html" class="text-link">View full reports</a>
+            <a href="/frontend/dashboard.html" class="text-link">Open dashboard</a>
+          </div>
+        </aside>
       </div>
     </section>
   </main>
 
-  <script src="/frontend/js/animations.js"></script>
-  <script src="/frontend/js/stego.js"></script>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/frontend/index.html">
+          <img src="/frontend/assets/images/logo.jpeg" alt="" class="brand-logo" width="32" height="32">
+          <span class="brand-wordmark">PhishViz</span>
+        </a>
+        <p>Detection-only phishing analysis for emails, URLs, documents, and images.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Scanner links">
+        <a href="/frontend/index.html">Home</a>
+        <a href="/frontend/email-scan.html">Email</a>
+        <a href="/frontend/link-scan.html">Links</a>
+        <a href="/frontend/document-scan.html">Documents</a>
+        <a href="/frontend/dashboard.html">Dashboard</a>
+        <a href="/frontend/reports.html">Reports</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/frontend/js/nav.js" defer></script>
+  <script src="/frontend/js/stego.js" defer></script>
 </body>
 
 </html>

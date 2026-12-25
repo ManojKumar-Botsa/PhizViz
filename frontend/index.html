@@ -4,27 +4,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhishViz</title>
-  <link rel="stylesheet" href="/frontend/css/style.css">
-  <link rel="stylesheet" href="/frontend/css/buttons.css">
-  <link rel="stylesheet" href="/frontend/css/cards.css">
-  <link rel="stylesheet" href="/frontend/css/background.css">
+  <title>PhishViz — Phishing Detection Across Email, Links, Documents &amp; Images</title>
+  <meta name="description" content="Inspect suspicious emails, URLs, documents, and images in one detection-only workspace. Powered by ML classification, URL reputation checks, and a unified 50/25/25 risk engine.">
   <link rel="icon" href="/frontend/assets/images/logo.jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/landing.css">
 </head>
 
 <body>
-  <header class="nav">
-    <div class="nav__inner">
-      <div class="brand">
-        <img src="/frontend/assets/images/logo.jpeg" alt="PhishViz" class="brand__logo">
-        <span class="brand__name">PhishViz</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/frontend/index.html" aria-label="PhishViz home">
+        <img src="/frontend/assets/images/logo.jpeg" alt="" class="brand-logo" width="38" height="38">
+        <span class="brand-wordmark">PhishViz</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="/frontend/email-scan.html">Email</a>
+        <a href="/frontend/link-scan.html">Links</a>
+        <a href="/frontend/document-scan.html">Documents</a>
+        <a href="/frontend/stego-kit.html">Stego Kit</a>
+        <a href="/frontend/dashboard.html">Dashboard</a>
+        <a href="/frontend/reports.html">Reports</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
-      <nav class="nav__links">
-        <a href="/frontend/index.html" class="active">Home</a>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <nav aria-label="Mobile navigation">
         <a href="/frontend/email-scan.html">Email Analyzer</a>
         <a href="/frontend/link-scan.html">Link Detector</a>
         <a href="/frontend/document-scan.html">Document Scanner</a>
@@ -35,74 +55,277 @@
     </div>
   </header>
 
-  <main class="main-content">
-    <section class="hero hero--with-bg">
-      <canvas id="particles"></canvas>
-      <div class="hero-visual">
+  <main id="main">
+    <!-- Hero: Atmospheric worldmap canvas + Thesis + Live Risk Inspector -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true">
+        <img src="/frontend/assets/images/worldmap.jpeg" alt="" class="hero-map" width="1536" height="1024">
+        <div class="hero-vignette"></div>
       </div>
-      <div class="hero__content">
-        <h1 class="hero__title">Advanced <span class="accent">Phishing</span> Detection System</h1>
-        <p class="hero__subtitle">Detect Phishing Before It Detects You.</p>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-title">Inspect threats before you click.</h1>
+          <p class="hero-lead">
+            PhishViz runs detection-only analysis on suspicious emails, URLs, documents, and images — combining machine learning, reputation feeds, and heuristic checks into a single risk score.
+          </p>
+
+          <form class="quick-scan" id="quickScanForm" novalidate aria-label="Quick URL check">
+            <label for="quickUrl" class="sr-only">Enter a suspicious URL to check</label>
+            <div class="quick-scan-field">
+              <svg class="quick-scan-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <input id="quickUrl" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example-login-verify.com/account">
+            </div>
+            <button type="submit" class="btn btn-primary" id="quickScanBtn">Check URL</button>
+          </form>
+
+          <div class="quick-scan-output" id="quickScanOutput" role="status" aria-live="polite" hidden></div>
+
+          <div class="hero-links">
+            <a href="/frontend/email-scan.html" class="btn btn-ghost">Analyze an email</a>
+            <a href="/frontend/document-scan.html" class="text-link">Upload a document</a>
+            <a href="/frontend/stego-kit.html" class="text-link">Check image metadata</a>
+          </div>
+        </div>
+
+        <!-- Signature Interactive Specimen: Real 50/25/25 Risk Engine Preview -->
+        <aside class="dossier" aria-label="Interactive risk engine preview">
+          <div class="dossier-head">
+            <div>
+              <h2 class="dossier-title">Risk Engine Specimen</h2>
+              <p class="dossier-note">Illustrative sample inputs scored with the actual formula</p>
+            </div>
+            <span class="dossier-level" id="dossierLevel" data-level="MEDIUM">MEDIUM</span>
+          </div>
+
+          <div class="dossier-tabs" role="tablist" aria-label="Choose a sample artifact to inspect">
+            <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+            <button type="button" role="tab" id="tab-email" aria-selected="true" aria-controls="dossierPanel" data-sample="email" class="dossier-tab is-active">Email</button>
+            <button type="button" role="tab" id="tab-link" aria-selected="false" aria-controls="dossierPanel" data-sample="link" class="dossier-tab">Link</button>
+            <button type="button" role="tab" id="tab-document" aria-selected="false" aria-controls="dossierPanel" data-sample="document" class="dossier-tab">Document</button>
+          </div>
+
+          <div class="dossier-body" id="dossierPanel" role="tabpanel" aria-labelledby="tab-email">
+            <div class="specimen-source">
+              <span class="specimen-label" id="specimenLabel">Sample email</span>
+              <code class="specimen-code" id="specimenInput">Urgent: Your corporate SSO expires in 2 hours. Confirm credentials now at payroll-verify-portal.net</code>
+            </div>
+
+            <div class="score-readout">
+              <div class="score-meta">
+                <span>Weighted score</span>
+                <strong class="score-value" id="scoreValue">48.0 <small>/ 100</small></strong>
+              </div>
+              <div class="score-track" aria-hidden="true">
+                <div class="score-fill" id="scoreFill" data-level="MEDIUM" style="transform: scaleX(0.48);"></div>
+              </div>
+              <div class="score-scale" aria-hidden="true">
+                <span>0 Low</span>
+                <span>40 Medium</span>
+                <span>70 High</span>
+                <span>100</span>
+              </div>
+            </div>
+
+            <ul class="signal-list" id="signalList">
+              <li class="signal-item">
+                <span class="signal-dot" data-tone="danger" aria-hidden="true"></span>
+                <span>ML classifier predicted <strong>phishing</strong> (96% confidence)</span>
+              </li>
+              <li class="signal-item">
+                <span class="signal-dot" data-tone="cyan" aria-hidden="true"></span>
+                <span>Email channel holds <strong>50%</strong> weight (0.50 × 0.96 = 48.0)</span>
+              </li>
+              <li class="signal-item">
+                <span class="signal-dot" data-tone="muted" aria-hidden="true"></span>
+                <span>Combined with link &amp; document scans when provided</span>
+              </li>
+            </ul>
+
+            <a class="dossier-action" id="dossierAction" href="/frontend/email-scan.html">Open Email Analyzer</a>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <section class="actions container grid-2">
-      <div class="card glass">
-        <div class="card__header">Scan a Link</div>
-        <div class="card__icon">
-          <img class="card__art" src="/frontend/assets/images/link.jpeg" alt="Scan a Link">
+    <!-- Asymmetric Editorial Showcase of All 4 Detection Modules -->
+    <section class="modules" id="modules" aria-labelledby="modules-title">
+      <div class="container">
+        <div class="section-intro reveal">
+          <h2 id="modules-title" class="section-title">Four detection surfaces, one clear workflow</h2>
+          <p class="section-lead">Every scanner runs detection-only checks without executing uploaded files, so you can inspect threats calmly before acting.</p>
         </div>
-        <h3 class="card__title sr-only">Scan a Link</h3>
-        <p class="card__desc">Check URLs against heuristics and known-bad lists.</p>
-        <a href="/frontend/link-scan.html" class="btn btn--info">Check URL</a>
-      </div>
 
-      <div class="card glass">
-        <div class="card__header">Analyze an Email</div>
-        <div class="card__icon">
-          <img class="card__art" src="/frontend/assets/images/email.jpeg" alt="Analyze an Email">
-        </div>
-        <h3 class="card__title sr-only">Analyze an Email</h3>
-        <p class="card__desc">Run our ML model to classify emails safely.</p>
-        <a href="/frontend/email-scan.html" class="btn btn--success">Upload Email</a>
-      </div>
+        <!-- Primary split: Email Analyzer (50% weight) -->
+        <article class="feature-split reveal">
+          <div class="feature-media">
+            <img src="/frontend/assets/images/email.jpeg" alt="Email Analyzer illustration showing an envelope flagged with a warning sign" width="1536" height="1024" loading="lazy">
+          </div>
+          <div class="feature-content">
+            <div class="weight-chip">50% risk weight</div>
+            <h3>Email Analyzer</h3>
+            <p>Paste raw email text to classify it safely with machine learning. You get a clear verdict (safe, suspicious, or phishing), a confidence percentage, and an immediate risk score stored in session history.</p>
+            <a href="/frontend/email-scan.html" class="btn btn-primary" style="margin-top:1.5rem;">Open Email Analyzer</a>
+          </div>
+        </article>
 
-      <div class="card glass">
-        <div class="card__header">Scan a Document</div>
-        <div class="card__icon">
-          <img class="card__art" src="/frontend/assets/images/doc.jpeg" alt="Scan a Document">
-        </div>
-        <h3 class="card__title sr-only">Scan a Document</h3>
-        <p class="card__desc">Detect macros, embedded links and hidden threats.</p>
-        <a href="/frontend/document-scan.html" class="btn btn--success">Upload File</a>
-      </div>
+        <!-- Asymmetric 2-column row: Link Detector & Document Scanner -->
+        <div class="feature-pair">
+          <article class="feature-panel reveal">
+            <div class="feature-panel-media">
+              <img src="/frontend/assets/images/link.jpeg" alt="Link Detector illustration magnifying a suspicious URL" width="1536" height="1024" loading="lazy">
+            </div>
+            <div class="feature-panel-body">
+              <div class="weight-chip">25% risk weight</div>
+              <h3>Link Detector</h3>
+              <p>Evaluates URL structure with rule-based heuristics alongside real-time reputation checks from Google Safe Browsing, VirusTotal, and PhishTank when API keys are configured.</p>
+              <div class="feature-footer">
+                <a href="/frontend/link-scan.html" class="text-link">Check a URL</a>
+              </div>
+            </div>
+          </article>
 
-      <div class="card glass">
-        <div class="card__header">Steganography Kit</div>
-        <div class="card__icon">
-          <img class="card__art" src="/frontend/assets/images/lock.jpeg" alt="Steganography Kit">
+          <article class="feature-panel feature-panel-amber reveal">
+            <div class="feature-panel-media">
+              <img src="/frontend/assets/images/doc.jpeg" alt="Document Scanner illustration showing pages protected by a shield" width="1536" height="1024" loading="lazy">
+            </div>
+            <div class="feature-panel-body">
+              <div class="weight-chip weight-chip-amber">25% risk weight</div>
+              <h3>Document Scanner</h3>
+              <p>Checks file signatures, double extensions, size anomalies, macro indicators, and embedded URLs — strictly detection-only, never executing the file.</p>
+              <div class="feature-footer">
+                <a href="/frontend/document-scan.html" class="text-link">Scan a document</a>
+              </div>
+            </div>
+          </article>
         </div>
-        <h3 class="card__title sr-only">Steganography Kit</h3>
-        <p class="card__desc">Detect hidden data and signals in images.</p>
-        <a href="/frontend/stego-kit.html" class="btn btn--secondary">Scan Image</a>
+
+        <!-- Horizontal spotlight: Steganography Kit -->
+        <article class="feature-wide reveal">
+          <div class="feature-wide-content">
+            <div class="weight-chip weight-chip-neutral">Separate signal report</div>
+            <h3>Steganography Kit</h3>
+            <p>Inspect image dimensions, metadata, EXIF headers, and structural anomalies that may indicate hidden payloads. Signals are reported separately from the weighted 0–100 phishing score so forensic clues stay distinct.</p>
+            <div class="feature-footer">
+              <a href="/frontend/stego-kit.html" class="btn btn-ghost">Launch Steganography Kit</a>
+            </div>
+          </div>
+          <div class="feature-wide-media">
+            <img src="/frontend/assets/images/lock.jpeg" alt="Steganography Kit illustration showing a golden padlock inside a metallic shield" width="1536" height="1024" loading="lazy">
+          </div>
+        </article>
       </div>
     </section>
 
-    <p class="tagline">Think Before You Click. Stay Secure.</p>
+    <!-- Risk Scoring Architecture Strip -->
+    <section class="scoring" aria-labelledby="scoring-title">
+      <div class="container">
+        <div class="scoring-header reveal">
+          <h2 id="scoring-title" class="section-title">Transparent risk scoring, no black box</h2>
+          <p class="section-lead">When you scan across channels, PhishViz combines each component using clear, fixed weights.</p>
+        </div>
 
-    <section class="badges">
-      <div class="container badges__row">
-        <div class="badge"><span class="dot"></span> Real-Time Analysis</div>
-        <div class="badge"><span class="dot"></span> AI-Powered Detection</div>
-        <div class="badge"><span class="dot"></span> Steganography Scanning</div>
-        <div class="badge"><span class="dot"></span> Detailed Reports</div>
+        <div class="weight-bar reveal" role="img" aria-label="Risk weight allocation: Email 50 percent, Link 25 percent, Document 25 percent">
+          <div class="weight-seg weight-seg-email">
+            <span class="seg-pct">50%</span>
+            <span class="seg-name">Email ML</span>
+          </div>
+          <div class="weight-seg weight-seg-link">
+            <span class="seg-pct">25%</span>
+            <span class="seg-name">URL heuristics</span>
+          </div>
+          <div class="weight-seg weight-seg-doc">
+            <span class="seg-pct">25%</span>
+            <span class="seg-name">Document checks</span>
+          </div>
+        </div>
+
+        <div class="thresholds reveal">
+          <div class="threshold">
+            <span class="threshold-range threshold-low">0 – 39.9</span>
+            <strong>Low risk</strong>
+            <p>Few or benign indicators detected across the submitted artifact.</p>
+          </div>
+          <div class="threshold">
+            <span class="threshold-range threshold-medium">40 – 69.9</span>
+            <strong>Medium risk</strong>
+            <p>Suspicious structure, elevated ML confidence, or mixed signals worth verifying.</p>
+          </div>
+          <div class="threshold">
+            <span class="threshold-range threshold-high">70 – 100</span>
+            <strong>High risk</strong>
+            <p>Strong combined phishing indicators across multiple detection channels.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monitoring & Reports Band -->
+    <section class="ops-band" aria-labelledby="ops-title">
+      <div class="container ops-grid reveal">
+        <div class="ops-copy">
+          <h2 id="ops-title" class="section-title">Track every scan from one dashboard</h2>
+          <p class="section-lead">Every email, link, document, and image check is logged to the live session history with timestamps, risk levels, and exportable JSON reports.</p>
+          <div class="ops-actions">
+            <a href="/frontend/dashboard.html" class="btn btn-primary">Open Threat Dashboard</a>
+            <a href="/frontend/reports.html" class="btn btn-ghost">View &amp; export reports</a>
+          </div>
+        </div>
+
+        <div class="ops-status" aria-live="polite">
+          <div class="ops-status-head">
+            <span class="status-dot" id="apiStatusDot" data-state="idle" aria-hidden="true"></span>
+            <span id="apiStatusText">Live session telemetry</span>
+          </div>
+          <dl class="ops-metrics">
+            <div>
+              <dt>Total scans</dt>
+              <dd id="metricTotal">—</dd>
+            </div>
+            <div>
+              <dt>High risk</dt>
+              <dd id="metricHigh">—</dd>
+            </div>
+            <div>
+              <dt>Medium risk</dt>
+              <dd id="metricMedium">—</dd>
+            </div>
+            <div>
+              <dt>Low risk</dt>
+              <dd id="metricLow">—</dd>
+            </div>
+          </dl>
+          <p class="ops-footnote" id="opsFootnote">Live scan totals for the current session.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <script src="/frontend/js/animations.js"></script>
-  <script src="/frontend/js/main.js"></script>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/frontend/index.html">
+          <img src="/frontend/assets/images/logo.jpeg" alt="" class="brand-logo" width="32" height="32">
+          <span class="brand-wordmark">PhishViz</span>
+        </a>
+        <p>Detection-only phishing analysis for emails, URLs, documents, and images. Uploaded files are never executed.</p>
+      </div>
 
+      <nav class="footer-nav" aria-label="Scanner links">
+        <a href="/frontend/email-scan.html">Email Analyzer</a>
+        <a href="/frontend/link-scan.html">Link Detector</a>
+        <a href="/frontend/document-scan.html">Document Scanner</a>
+        <a href="/frontend/stego-kit.html">Steganography Kit</a>
+        <a href="/frontend/dashboard.html">Threat Dashboard</a>
+        <a href="/frontend/reports.html">Reports</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/frontend/js/landing.js" defer></script>
 </body>
 
 </html>

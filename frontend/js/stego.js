@@ -1,4 +1,3 @@
-
 const API_BASE = "";
 
 const analyzeBtn = document.getElementById("analyzeBtn");
@@ -51,7 +50,7 @@ async function readImageDimensions(file) {
 function renderStegoResult(data) {
   if (!data || data.ok !== true) {
     const msg = data && data.error ? data.error : "Unknown error";
-    resultDiv.innerHTML = `<p style="color:#ef5350;font-weight:700">${escapeHtml(msg)}</p>`;
+    resultDiv.innerHTML = `<div class="result-card" data-tone="danger"><p class="error-msg">${escapeHtml(msg)}</p></div>`;
     return;
   }
 
@@ -63,11 +62,15 @@ function renderStegoResult(data) {
   const metaPretty = escapeHtml(JSON.stringify(meta, null, 2));
 
   resultDiv.innerHTML = `
-    <div style="line-height:1.6;">
-      <div style="margin-top:8px;"><b>Signals</b></div>
-      <pre style="white-space:pre-wrap; background:#0f1c3f; border:1px solid #26315f; border-radius:12px; padding:14px; margin:8px 0 0;">${signalsPretty}</pre>
-      <div style="margin-top:14px;"><b>Metadata flags</b></div>
-      <pre style="white-space:pre-wrap; background:#0f1c3f; border:1px solid #26315f; border-radius:12px; padding:14px; margin:8px 0 0;">${metaPretty}</pre>
+    <div class="result-card">
+      <div class="result-head">
+        <div class="result-verdict">Steganography report</div>
+        <span class="result-pill">SIGNAL ONLY</span>
+      </div>
+      <div class="result-section-label">Image signals</div>
+      <pre class="code-block">${signalsPretty}</pre>
+      <div class="result-section-label">Metadata flags</div>
+      <pre class="code-block">${metaPretty}</pre>
     </div>
   `;
 }
@@ -75,15 +78,19 @@ function renderStegoResult(data) {
 async function scanImage() {
   const file = imageInput && imageInput.files ? imageInput.files[0] : null;
   if (!file) {
-    alert("Please choose an image.");
+    resultDiv.innerHTML = `<div class="result-card" data-tone="amber"><p class="error-msg" style="color:#ffd38c;">Choose an image file before scanning.</p></div>`;
+    if (imageInput) imageInput.focus();
     return;
   }
 
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Scanning…";
   resultDiv.innerHTML = `
     <div class="scanner-loader">
-      <div class="scanner-ring"></div>
-      <div class="scanner-text">Scanning Image...</div>
+      <div class="scanner-ring" aria-hidden="true"></div>
+      <span>Inspecting image dimensions and metadata…</span>
     </div>`;
+
   try {
     const head_base64 = await readFileHeadBase64(file, 4096);
     let width;
@@ -121,11 +128,12 @@ async function scanImage() {
     renderStegoResult(data);
   } catch (err) {
     renderStegoResult({ ok: false, error: `Error connecting to backend: ${err.message}` });
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Scan image";
   }
 }
 
 if (analyzeBtn && imageInput && resultDiv) {
   analyzeBtn.addEventListener("click", scanImage);
 }
-
-

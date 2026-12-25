@@ -1,4 +1,3 @@
-
 const API_BASE = "";
 
 const analyzeBtn = document.getElementById("analyzeBtn");
@@ -14,28 +13,46 @@ function escapeHtml(s) {
     .replaceAll("'", "&#039;");
 }
 
+function toneForLevel(level) {
+  const l = String(level || "").toUpperCase();
+  if (l === "HIGH" || l === "PHISHING") return "danger";
+  if (l === "MEDIUM" || l === "SUSPICIOUS") return "amber";
+  return "safe";
+}
+
 function renderEmailResult(data) {
   if (!data || data.ok !== true) {
     const msg = data && data.error ? data.error : "Unknown error";
-    resultDiv.innerHTML = `<p style="color:#ef5350;font-weight:700">${escapeHtml(msg)}</p>`;
+    resultDiv.innerHTML = `<div class="result-card" data-tone="danger"><p class="error-msg">${escapeHtml(msg)}</p></div>`;
     return;
   }
 
-  const label = (data.email && data.email.label) || "unknown";
+  const label = String((data.email && data.email.label) || "unknown").toUpperCase();
   const confidence = (data.email && data.email.confidence) ?? "-";
-  const riskScore = (data.risk && data.risk.score) ?? "-";
-  const riskLevel = (data.risk && data.risk.level) || "-";
-
-  const cls = String(label).toLowerCase();
+  const riskScore = Number((data.risk && data.risk.score) ?? 0);
+  const riskLevel = String((data.risk && data.risk.level) || "LOW").toUpperCase();
+  const tone = toneForLevel(label === "PHISHING" ? "PHISHING" : riskLevel);
+  const scale = Math.max(0.02, Math.min(1, riskScore / 100));
 
   resultDiv.innerHTML = `
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div style="width:14px; height:14px; border-radius:50%; background:#5aa2ff; box-shadow:0 0 12px rgba(90,162,255,0.75);"></div>
-      <div style="font-size:1.15rem; font-weight:800;">Verdict: <span class="${escapeHtml(cls)}">${escapeHtml(label)}</span></div>
-    </div>
-    <div style="margin-top:10px; line-height:1.75;">
-      <div><b>Confidence:</b> ${escapeHtml(confidence)}%</div>
-      <div><b>Risk:</b> ${escapeHtml(riskScore)} / 100 (<b>${escapeHtml(riskLevel)}</b>)</div>
+    <div class="result-card" data-tone="${tone}">
+      <div class="result-head">
+        <div class="result-verdict">Verdict: ${escapeHtml(label)}</div>
+        <span class="result-pill" data-level="${escapeHtml(riskLevel)}">${escapeHtml(riskLevel)}</span>
+      </div>
+      <div class="result-metrics">
+        <div class="metric-box">
+          <div class="metric-box-label">Model confidence</div>
+          <div class="metric-box-val">${escapeHtml(confidence)}%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">Weighted risk</div>
+          <div class="metric-box-val">${escapeHtml(riskScore.toFixed(1))} / 100</div>
+        </div>
+      </div>
+      <div class="score-track" aria-hidden="true">
+        <div class="score-fill" data-level="${escapeHtml(riskLevel)}" style="transform: scaleX(${scale});"></div>
+      </div>
     </div>
   `;
 }
@@ -43,15 +60,19 @@ function renderEmailResult(data) {
 async function analyzeEmail() {
   const email = (emailInput && emailInput.value ? emailInput.value : "").trim();
   if (!email) {
-    alert("Please paste an email to analyze.");
+    resultDiv.innerHTML = `<div class="result-card" data-tone="amber"><p class="error-msg" style="color:#ffd38c;">Paste an email body before running analysis.</p></div>`;
+    if (emailInput) emailInput.focus();
     return;
   }
 
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Analyzing…";
   resultDiv.innerHTML = `
     <div class="scanner-loader">
-      <div class="scanner-ring"></div>
-      <div class="scanner-text">Analyzing Email...</div>
+      <div class="scanner-ring" aria-hidden="true"></div>
+      <span>Running ML email classification…</span>
     </div>`;
+
   try {
     const res = await fetch(`${API_BASE}/analyze-email`, {
       method: "POST",
@@ -68,10 +89,12 @@ async function analyzeEmail() {
     renderEmailResult(data);
   } catch (err) {
     renderEmailResult({ ok: false, error: `Error connecting to backend: ${err.message}` });
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "Analyze email";
   }
 }
 
 if (analyzeBtn && emailInput && resultDiv) {
   analyzeBtn.addEventListener("click", analyzeEmail);
 }
-

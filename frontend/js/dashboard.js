@@ -17,7 +17,7 @@ function renderDashboard(data) {
 
   if (!data || data.ok !== true) {
     const msg = data && data.error ? data.error : "Unknown error";
-    statsDiv.innerHTML = `<div id="result"><p style="color:#ef5350;font-weight:700">${escapeHtml(msg)}</p></div>`;
+    statsDiv.innerHTML = `<div class="panel"><div class="result-card" data-tone="danger"><p class="error-msg">${escapeHtml(msg)}</p></div></div>`;
     historyDiv.innerHTML = "";
     return;
   }
@@ -29,42 +29,71 @@ function renderDashboard(data) {
   const low = stats.LOW ?? 0;
 
   statsDiv.innerHTML = `
-    <div style="display:grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap:12px;" class="badges__row">
-      <div class="badge"><span class="dot"></span> Total: <b>${escapeHtml(total)}</b></div>
-      <div class="badge"><span class="dot"></span> HIGH: <b>${escapeHtml(high)}</b></div>
-      <div class="badge"><span class="dot"></span> MEDIUM: <b>${escapeHtml(medium)}</b></div>
-      <div class="badge"><span class="dot"></span> LOW: <b>${escapeHtml(low)}</b></div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total scans</div>
+        <div class="stat-value">${escapeHtml(total)}</div>
+      </div>
+      <div class="stat-card" data-tone="danger">
+        <div class="stat-label">High risk</div>
+        <div class="stat-value">${escapeHtml(high)}</div>
+      </div>
+      <div class="stat-card" data-tone="amber">
+        <div class="stat-label">Medium risk</div>
+        <div class="stat-value">${escapeHtml(medium)}</div>
+      </div>
+      <div class="stat-card" data-tone="safe">
+        <div class="stat-label">Low risk</div>
+        <div class="stat-value">${escapeHtml(low)}</div>
+      </div>
     </div>
   `;
 
   const items = Array.isArray(data.recent) ? data.recent : [];
   if (!items.length) {
-    historyDiv.innerHTML = `<div id="result"><p style="color:#cfd7ff">No scans yet. Run Email/Link/Document/Stego scans first.</p></div>`;
+    historyDiv.innerHTML = `
+      <div class="panel">
+        <div class="empty-state">
+          <p>No scans logged in this session yet. Run an email, link, document, or image check to populate telemetry.</p>
+          <a href="/frontend/link-scan.html" class="btn btn-primary btn-sm">Scan a link</a>
+        </div>
+      </div>`;
     return;
   }
 
   historyDiv.innerHTML = `
-    <div id="result">
-      <div style="font-weight:800; font-size:1.1rem; margin-bottom:10px;">Recent activity</div>
-      <div style="display:flex; flex-direction:column; gap:10px;">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Recent activity</h2>
+          <p class="panel-subtitle">Showing the latest ${escapeHtml(items.length)} logged scan${items.length === 1 ? "" : "s"}.</p>
+        </div>
+        <a href="/frontend/reports.html" class="text-link">View full reports</a>
+      </div>
+      <div class="history-list">
         ${items
-      .map((e) => {
-        const t = e.type || "scan";
-        const ts = e.ts || "";
-        const summary = e.summary || "";
-        const riskScore = e.risk && e.risk.score != null ? e.risk.score : "-";
-        const riskLevel = e.risk && e.risk.level ? e.risk.level : "-";
-        return `
-              <div style="padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03);">
-                <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-                  <div><b>${escapeHtml(t)}</b> — ${escapeHtml(summary)}</div>
-                  <div style="color:#b6c0ff;">${escapeHtml(ts)}</div>
+          .slice()
+          .reverse()
+          .map((e) => {
+            const t = String(e.type || "scan").toLowerCase();
+            const ts = e.ts || "";
+            const summary = e.summary || "";
+            const riskScore = e.risk && e.risk.score != null ? Number(e.risk.score).toFixed(1) : "—";
+            const riskLevel = e.risk && e.risk.level ? String(e.risk.level).toUpperCase() : "SIGNAL";
+            return `
+              <div class="history-item">
+                <span class="history-type" data-type="${escapeHtml(t)}">${escapeHtml(t)}</span>
+                <div class="history-main">
+                  <div class="history-summary">${escapeHtml(summary)}</div>
+                  <div class="history-ts">${escapeHtml(ts)}</div>
                 </div>
-                <div style="margin-top:6px;"><b>Risk:</b> ${escapeHtml(riskScore)} / 100 (<b>${escapeHtml(riskLevel)}</b>)</div>
-              </div>
-            `;
-      })
-      .join("")}
+                <div class="history-risk">
+                  <span>${escapeHtml(riskScore)}</span>
+                  <span class="result-pill" data-level="${escapeHtml(riskLevel)}">${escapeHtml(riskLevel)}</span>
+                </div>
+              </div>`;
+          })
+          .join("")}
       </div>
     </div>
   `;
@@ -74,9 +103,9 @@ async function loadDashboard() {
   if (!statsDiv || !historyDiv) return;
 
   statsDiv.innerHTML = `
-    <div class="scanner-loader">
-      <div class="scanner-ring"></div>
-      <div class="scanner-text">Loading Dashboard...</div>
+    <div class="scanner-loader" style="margin-bottom:1rem;">
+      <div class="scanner-ring" aria-hidden="true"></div>
+      <span>Loading session telemetry…</span>
     </div>`;
   historyDiv.innerHTML = "";
 
@@ -94,4 +123,3 @@ async function loadDashboard() {
 }
 
 loadDashboard();
-

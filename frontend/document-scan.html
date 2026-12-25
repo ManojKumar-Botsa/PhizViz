@@ -4,29 +4,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document Scanner</title>
-  <link rel="stylesheet" href="/frontend/css/style.css">
-  <link rel="stylesheet" href="/frontend/css/buttons.css">
-  <link rel="stylesheet" href="/frontend/css/cards.css">
-  <link rel="stylesheet" href="/frontend/css/background.css">
+  <title>Document Scanner — PhishViz</title>
+  <meta name="description" content="Detection-only file inspection for double extensions, signature mismatches, macros, and embedded links.">
   <link rel="icon" href="/frontend/assets/images/logo.jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/app-shell.css">
 </head>
 
 <body>
-  <header class="nav">
-    <div class="nav__inner">
-      <div class="brand">
-        <img src="/frontend/assets/images/logo.jpeg" alt="PhishViz" class="brand__logo">
-        <span class="brand__name">PhishViz</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/frontend/index.html" aria-label="PhishViz home">
+        <img src="/frontend/assets/images/logo.jpeg" alt="" class="brand-logo" width="38" height="38">
+        <span class="brand-wordmark">PhishViz</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="/frontend/email-scan.html">Email</a>
+        <a href="/frontend/link-scan.html">Links</a>
+        <a href="/frontend/document-scan.html" class="is-active" aria-current="page">Documents</a>
+        <a href="/frontend/stego-kit.html">Stego Kit</a>
+        <a href="/frontend/dashboard.html">Dashboard</a>
+        <a href="/frontend/reports.html">Reports</a>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
-      <nav class="nav__links">
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <nav aria-label="Mobile navigation">
         <a href="/frontend/index.html">Home</a>
         <a href="/frontend/email-scan.html">Email Analyzer</a>
         <a href="/frontend/link-scan.html">Link Detector</a>
-        <a href="/frontend/document-scan.html" class="active">Document Scanner</a>
+        <a href="/frontend/document-scan.html" class="is-active" aria-current="page">Document Scanner</a>
         <a href="/frontend/stego-kit.html">Steganography Kit</a>
         <a href="/frontend/dashboard.html">Threat Dashboard</a>
         <a href="/frontend/reports.html">Reports</a>
@@ -34,26 +53,87 @@
     </div>
   </header>
 
-  <main class="main-content">
-    <section class="hero hero--with-bg">
-      <canvas id="particles"></canvas>
-      <div class="hero-visual"></div>
-      <div class="hero__content">
-        <h1 class="hero__title">Document <span class="accent">Scanner</span></h1>
-        <p class="hero__subtitle">Upload a file to detect macros, embedded links, and anomalies.</p>
-        <div class="form-stack">
-          <input id="fileInput" class="input file-input doc-input" type="file" />
-          <div class="form-actions">
-            <button id="analyzeBtn" class="btn btn--success" type="button">Scan Document</button>
-          </div>
-          <div id="result" class="result-box"></div>
+  <main id="main">
+    <section class="page-hero">
+      <div class="page-hero-bg" aria-hidden="true">
+        <img src="/frontend/assets/images/worldmap.jpeg" alt="" width="1536" height="1024">
+        <div class="page-hero-vignette"></div>
+      </div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-copy">
+          <div class="weight-chip weight-chip-amber">25% risk weight</div>
+          <h1 class="page-title">Document Scanner</h1>
+          <p class="page-lead">Inspect file signatures, double extensions, suspected macros, and embedded URLs — strictly detection-only.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="workbench">
+      <div class="container workbench-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Select document</h2>
+              <p class="panel-subtitle">Only the first 4 KB header bytes and file metadata are sent for analysis.</p>
+            </div>
+          </div>
+
+          <div class="file-drop file-drop-amber">
+            <label for="fileInput" class="field-label" style="margin-bottom:0;">Choose a file to inspect</label>
+            <input id="fileInput" class="input-file" type="file">
+            <p class="file-drop-hint">PDF, DOC, DOCX, DOCM, XLS, XLSM, or any suspicious attachment. Never executed.</p>
+          </div>
+
+          <div class="form-actions">
+            <button id="analyzeBtn" class="btn btn-amber" type="button">Scan document</button>
+            <span class="form-hint">Detection-only metadata and signature checks.</span>
+          </div>
+
+          <div id="result" class="result-panel" role="status" aria-live="polite"></div>
+        </div>
+
+        <aside class="panel" aria-label="How document scanning works">
+          <h2 class="panel-title">What this scanner checks</h2>
+          <p class="panel-subtitle">Files are never opened or executed on the client or server.</p>
+          <hr class="panel-divider">
+          <ul class="check-list">
+            <li><span class="check-dot check-dot-amber" aria-hidden="true"></span><span><strong>Signature mismatch</strong> between file extension and header bytes.</span></li>
+            <li><span class="check-dot check-dot-amber" aria-hidden="true"></span><span><strong>Double extension</strong> tricks such as <code>invoice.pdf.docm</code>.</span></li>
+            <li><span class="check-dot check-dot-amber" aria-hidden="true"></span><span><strong>Size anomalies</strong> and <strong>suspected macros</strong>.</span></li>
+            <li><span class="check-dot" aria-hidden="true"></span><span><strong>Embedded URLs</strong> extracted from the inspected header slice.</span></li>
+          </ul>
+          <hr class="panel-divider">
+          <div class="form-actions" style="margin-top:0;">
+            <a href="/frontend/stego-kit.html" class="text-link">Check an image instead</a>
+            <a href="/frontend/dashboard.html" class="text-link">View dashboard</a>
+          </div>
+        </aside>
       </div>
     </section>
   </main>
 
-  <script src="/frontend/js/animations.js"></script>
-  <script src="/frontend/js/document.js"></script>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/frontend/index.html">
+          <img src="/frontend/assets/images/logo.jpeg" alt="" class="brand-logo" width="32" height="32">
+          <span class="brand-wordmark">PhishViz</span>
+        </a>
+        <p>Detection-only phishing analysis for emails, URLs, documents, and images.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Scanner links">
+        <a href="/frontend/index.html">Home</a>
+        <a href="/frontend/email-scan.html">Email</a>
+        <a href="/frontend/link-scan.html">Links</a>
+        <a href="/frontend/stego-kit.html">Stego Kit</a>
+        <a href="/frontend/dashboard.html">Dashboard</a>
+        <a href="/frontend/reports.html">Reports</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/frontend/js/nav.js" defer></script>
+  <script src="/frontend/js/document.js" defer></script>
 </body>
 
 </html>
